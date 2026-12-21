@@ -15,6 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KR+TW Trip">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
   :root{
     --bg:#faf6ef; --fg:#2b2622; --muted:#7a7268; --card:#ffffff; --border:#e8e0d2;
@@ -73,14 +74,21 @@
     background:var(--map-bg);border:1px solid var(--border);border-radius:14px;
     overflow:hidden;margin-bottom:18px;position:relative;
   }
-  .mapbox svg{display:block;width:100%;height:auto;}
+  .leafletmap{width:100%;height:300px;display:block;background:var(--map-bg);}
+  .mapfallback{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:.82rem;color:var(--muted);line-height:1.5;}
   .mapbox .cap{padding:8px 12px;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);}
-  .pin-label{font-size:11px;fill:var(--pin-fg);paint-order:stroke;stroke:var(--map-bg);stroke-width:3px;font-family:inherit;}
-  .pin-num{font-size:11px;font-weight:700;fill:#fff;font-family:inherit;}
-  .route{fill:none;stroke:var(--map-line);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round;opacity:.8;}
-  .pin-dot{stroke:var(--card);stroke-width:2;cursor:pointer;}
-  .offmap{fill:var(--muted);font-size:11px;font-family:inherit;}
-  .arrow{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:3 4;}
+  .leaflet-num-pin{background:transparent;border:none;}
+  .pinmark{
+    width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-fg);
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+    border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .leaflet-popup-content-wrapper{background:var(--card);color:var(--fg);}
+  .leaflet-popup-tip{background:var(--card);}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9);}
+  }
+  :root[data-theme="dark"] .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9);}
   .cards{display:flex;flex-direction:column;gap:10px;}
   .card{
     background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;
@@ -101,9 +109,22 @@
   }
   .badge.booked{background:#15803d;}
   .badge.diet{background:#b45309;}
-  .addr{font-size:.82rem;margin:2px 0 4px;}
+  .addr{font-size:.82rem;margin:2px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
   .addr a{text-decoration:none;}
   .addr a:hover{text-decoration:underline;}
+  .addrtext{color:var(--fg);opacity:.85;}
+  .maplinks{display:inline-flex;gap:5px;flex-wrap:wrap;}
+  .maplink{
+    display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:600;
+    padding:2px 7px;border-radius:7px;border:1px solid var(--border);background:var(--chip-bg);
+    color:var(--fg);opacity:.85;
+  }
+  .maplink:hover{opacity:1;text-decoration:none;background:var(--border);}
+  .maplink svg{width:10px;height:10px;fill:currentColor;flex:0 0 auto;}
+  .maplink.apple{color:var(--fg);}
+  .maplink.google{color:#1a73e8;}
+  :root[data-theme="dark"] .maplink.google{color:#8ab4f8;}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .maplink.google{color:#8ab4f8;} }
   .details{font-size:.86rem;color:var(--fg);opacity:.9;line-height:1.4;}
   .via{font-size:.78rem;color:var(--muted);margin-top:5px;font-style:italic;}
   .daynav{display:flex;justify-content:space-between;margin-top:22px;gap:10px;}
@@ -144,6 +165,7 @@
   <footer>Addresses and hours are best-available as of planning &mdash; worth a quick spot-check closer to the date. Tap any address to open it in Maps.</footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
 /* ---------- category styling ---------- */
 const CATS = {
@@ -152,44 +174,31 @@ const CATS = {
   Activity:{c:"#ca8a04"}, Free:{c:"#78716c"}
 };
 
-/* ---------- map pin geometry (approximate, for orientation only) ---------- */
-const MAPS = {
-  seoul:{ vb:"0 0 800 400",
-    pins:{
-      yeouido:{x:113,y:325,label:"Yeouido"},
-      oldtown:{x:410,y:65,label:"Jongno / Old Town"},
-      myeongdong:{x:400,y:124,label:"Myeongdong"},
-      namsan:{x:415,y:183,label:"Namsan"},
-      itaewon:{x:446,y:262,label:"Itaewon"},
-      seongsu:{x:734,y:214,label:"Seongsu-dong"},
-      gangnam:{x:693,y:300,label:"Cheongdam / Gangnam"},
-      nonhyeon:{x:606,y:343,label:"Nonhyeon-dong"}
-    },
-    deco: '<path d="M0,300 C150,340 250,310 330,320 C430,332 520,300 620,312 C700,320 760,300 800,305" stroke="var(--map-water)" stroke-width="26" fill="none" opacity=".8"/>'
-  },
-  taipei:{ vb:"0 0 600 700",
-    pins:{
-      xinyi:{x:488,y:535,label:"Xinyi (Taipei 101)"},
-      cks:{x:239,y:527,label:"CKS Memorial"},
-      wanhua:{x:113,y:515,label:"Longshan / Huaxi St"},
-      ximending:{x:159,y:490,label:"Ximending"},
-      shilin:{x:252,y:262,label:"Shilin"},
-      beitou:{x:124,y:14,label:"Beitou"}
-    },
-    deco: '<path d="M90,0 C60,120 110,220 90,330" stroke="var(--map-water)" stroke-width="18" fill="none" opacity=".6"/>'
-  },
-  incheon:{ vb:"0 0 700 300",
-    pins:{
-      icn:{x:574,y:116,label:"Incheon Airport"},
-      paradisecity:{x:260,y:174,label:"Paradise City"}
-    },
-    deco: '<path d="M0,250 C150,230 300,260 450,235 C550,220 630,235 700,210 L700,300 L0,300 Z" fill="var(--map-water)" opacity=".5"/>'
-  }
+/* ---------- real-world neighborhood coordinates (approximate centers, for orientation) ----------
+   These are neighborhood/landmark-level centroids, not geocoded per-stop addresses — stops that
+   share a pin are jittered slightly below so they don't stack exactly on top of each other on the
+   real map. Use the Apple/Google links on each stop card for the exact address. */
+const PIN_COORDS = {
+  yeouido:     {lat:37.5219, lng:126.9245, label:"Yeouido"},
+  oldtown:     {lat:37.5796, lng:126.9770, label:"Jongno / Old Town"},
+  myeongdong:  {lat:37.5636, lng:126.9834, label:"Myeongdong"},
+  namsan:      {lat:37.5512, lng:126.9882, label:"Namsan"},
+  itaewon:     {lat:37.5346, lng:126.9947, label:"Itaewon"},
+  seongsu:     {lat:37.5445, lng:127.0557, label:"Seongsu-dong"},
+  gangnam:     {lat:37.5257, lng:127.0410, label:"Cheongdam / Gangnam"},
+  nonhyeon:    {lat:37.5172, lng:127.0286, label:"Nonhyeon-dong"},
+  dmz:         {lat:37.8894, lng:126.7395, label:"DMZ / Imjingak"},
+  icn:         {lat:37.4602, lng:126.4407, label:"Incheon Airport"},
+  paradisecity:{lat:37.4480, lng:126.4921, label:"Paradise City"},
+  xinyi:       {lat:25.0330, lng:121.5654, label:"Xinyi (Taipei 101)"},
+  cks:         {lat:25.0345, lng:121.5215, label:"CKS Memorial"},
+  wanhua:      {lat:25.0371, lng:121.5000, label:"Longshan / Huaxi St"},
+  ximending:   {lat:25.0421, lng:121.5079, label:"Ximending"},
+  shilin:      {lat:25.0881, lng:121.5240, label:"Shilin"},
+  beitou:      {lat:25.1367, lng:121.5085, label:"Beitou"},
+  jiufenshifen:{lat:25.0754, lng:121.8109, label:"Jiufen & Shifen"}
 };
-const OFFMAP = {
-  dmz:{dir:"north", label:"DMZ / Imjingak — ~55 km north"},
-  jiufenshifen:{dir:"east", label:"Jiufen &amp; Shifen — ~45–60 min away"}
-};
+const mapInstances = {};
 
 /* ---------- itinerary data (mirrors the trip spreadsheet) ---------- */
 const DAYS = [
@@ -300,68 +309,39 @@ const STOPS = [
 ];
 
 /* ---------- helpers ---------- */
-function mapsLink(addr){
+function appleMapsLink(addr){
+  if(!addr) return null;
+  return "https://maps.apple.com/?q=" + encodeURIComponent(addr);
+}
+function googleMapsLink(addr){
   if(!addr) return null;
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
 }
-function cityForPin(pin){
-  if(!pin) return null;
-  if(pin==="dmz") return "seoul";
-  if(pin==="jiufenshifen") return "taipei";
-  if(MAPS.seoul.pins[pin]) return "seoul";
-  if(MAPS.taipei.pins[pin]) return "taipei";
-  if(MAPS.incheon.pins[pin]) return "incheon";
-  return null;
+function uberLink(addr){
+  if(!addr) return null;
+  return "https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=" + encodeURIComponent(addr);
+}
+const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
+const CAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.4 5A2 2 0 0 0 4.5 6.5L3 11H2a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h1v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-1l-1.5-4.5A2 2 0 0 0 17.6 5H6.4zM5 11l1.2-4.5A1 1 0 0 1 7.15 6h9.7a1 1 0 0 1 .96.73L19 11H5zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>';
+function addrHTML(addr, displayText, showUber){
+  const text = displayText || addr;
+  if(!addr) return text || "";
+  let html = `<span class="addrtext">${text}</span><span class="maplinks">`
+    + `<a class="maplink apple" href="${appleMapsLink(addr)}" target="_blank" rel="noopener" title="Open in Apple Maps">${PIN_SVG}Apple</a>`
+    + `<a class="maplink google" href="${googleMapsLink(addr)}" target="_blank" rel="noopener" title="Open in Google Maps">${PIN_SVG}Google</a>`;
+  if(showUber){
+    html += `<a class="maplink uber" href="${uberLink(addr)}" target="_blank" rel="noopener" title="Get an Uber price estimate">${CAR_SVG}Uber</a>`;
+  }
+  html += `</span>`;
+  return html;
 }
 function cleanTitle(ti){ return ti.replace(/\s*\(booked\)/i,""); }
 function isBooked(ti){ return /\(booked\)/i.test(ti); }
 
-function renderMapSVG(cityKey, stops){
-  const city = MAPS[cityKey];
-  if(!city) return "";
-  // unique pins in order of first appearance (in-map only)
-  const order = [];
-  const offmap = [];
-  stops.forEach(s=>{
-    if(!s.pin) return;
-    if(OFFMAP[s.pin]){ if(!offmap.includes(s.pin)) offmap.push(s.pin); return; }
-    if(cityForPin(s.pin)!==cityKey) return;
-    if(!order.includes(s.pin)) order.push(s.pin);
-  });
-  let svg = `<svg viewBox="${city.vb}" xmlns="http://www.w3.org/2000/svg">`;
-  svg += `<rect x="0" y="0" width="100%" height="100%" fill="var(--map-bg)"/>`;
-  svg += city.deco;
-  // route line
-  if(order.length>1){
-    const pts = order.map(k=>{const p=city.pins[k];return p.x+","+p.y;}).join(" ");
-    svg += `<polyline class="route" points="${pts}"/>`;
-  }
-  // pins
-  order.forEach((k,i)=>{
-    const p = city.pins[k];
-    svg += `<circle class="pin-dot" cx="${p.x}" cy="${p.y}" r="11" fill="var(--accent)"><title>${p.label}</title></circle>`;
-    svg += `<text class="pin-num" x="${p.x}" y="${p.y+4}" text-anchor="middle">${i+1}</text>`;
-    svg += `<text class="pin-label" x="${p.x}" y="${p.y-16}" text-anchor="middle">${p.label}</text>`;
-  });
-  // off-map arrows
-  offmap.forEach((k,i)=>{
-    const info = OFFMAP[k];
-    const vbw = parseFloat(city.vb.split(" ")[2]), vbh = parseFloat(city.vb.split(" ")[3]);
-    let x1,y1,x2,y2,tx,ty,anchor;
-    if(info.dir==="north"){ x1=vbw*0.55; y1=30; x2=x1; y2=2; tx=x1; ty=46; anchor="middle"; }
-    else { x1=vbw-30; y1=vbh*0.5; x2=vbw-2; y2=y1; tx=vbw-36; ty=y1-10; anchor="end"; }
-    svg += `<line class="arrow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-    svg += `<text class="offmap" x="${tx}" y="${ty}" text-anchor="${anchor}">${info.label}</text>`;
-  });
-  svg += `</svg>`;
-  return svg;
-}
-
-function pinOrderMap(cityKey, stops){
+function pinOrderMap(stops){
   const order = [];
   stops.forEach(s=>{
-    if(!s.pin || OFFMAP[s.pin]) return;
-    if(cityForPin(s.pin)!==cityKey) return;
+    if(!s.pin || !PIN_COORDS[s.pin]) return;
     if(!order.includes(s.pin)) order.push(s.pin);
   });
   const map = {};
@@ -373,11 +353,9 @@ function stopCard(s, numMap, idx){
   const cat = CATS[s.cat] || {c:"#999"};
   const booked = isBooked(s.ti);
   const title = cleanTitle(s.ti);
-  const link = mapsLink(s.addr);
-  const isOff = s.pin && OFFMAP[s.pin];
-  const num = s.pin && !isOff ? (numMap[s.pin]||"") : "";
+  const num = s.pin && PIN_COORDS[s.pin] ? (numMap[s.pin]||"") : "";
   return `<div class="card" data-day="${s.d}" data-cat="${s.cat}">
-    <div class="num ${isOff?'offmap':''}">${isOff? '↗' : (num||'·')}</div>
+    <div class="num">${num||'·'}</div>
     <div class="body">
       <div class="row1">
         <span class="time">${s.t}</span>
@@ -386,23 +364,63 @@ function stopCard(s, numMap, idx){
         ${booked?'<span class="badge booked">Booked</span>':''}
         ${s.diet?'<span class="badge diet">Dietary note</span>':''}
       </div>
-      ${s.addr? `<div class="addr">${link?`<a href="${link}" target="_blank" rel="noopener">${s.addr} ↗</a>`:s.addr}</div>`:""}
+      ${s.addr? `<div class="addr">${addrHTML(s.addr, null, true)}</div>`:""}
       ${s.det? `<div class="details">${s.det}</div>`:""}
       ${s.via? `<div class="via">→ ${s.via}</div>`:""}
     </div>
   </div>`;
 }
 
-function dayCity(stops){
-  for(const s of stops){ const c = cityForPin(s.pin); if(c && !OFFMAP[s.pin]) return c; }
-  for(const s of stops){ if(s.pin && OFFMAP[s.pin]) return cityForPin(s.pin); }
-  return "seoul";
+/* ---------- real Leaflet/OpenStreetMap rendering, created lazily when a day tab is first shown ---------- */
+function ensureLeafletMap(day, stops){
+  const containerId = "leafletmap-" + day.n;
+  const el = document.getElementById(containerId);
+  if(typeof L === "undefined"){
+    // No connection yet on this very first load, before Leaflet's library is cached
+    if(el && !mapInstances[day.n]) el.innerHTML = '<div class="mapfallback">The map needs an internet connection to load (same as any live map) — the rest of this page still works offline. Try again once you have signal.</div>';
+    return;
+  }
+  const order = [];
+  stops.forEach(s=>{ if(s.pin && PIN_COORDS[s.pin] && !order.includes(s.pin)) order.push(s.pin); });
+  if(!el || !order.length) return;
+
+  let map = mapInstances[day.n];
+  if(!map){
+    map = L.map(containerId, {scrollWheelZoom:true});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom:19,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    mapInstances[day.n] = map;
+  } else {
+    map.eachLayer(layer=>{ if(!(layer instanceof L.TileLayer)) map.removeLayer(layer); });
+  }
+
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b5742a';
+  const latlngs = order.map(k=>[PIN_COORDS[k].lat, PIN_COORDS[k].lng]);
+  if(latlngs.length>1){
+    L.polyline(latlngs, {color:accent, weight:2.5, opacity:.8, dashArray:'1 9', lineCap:'round'}).addTo(map);
+  }
+  order.forEach((k,i)=>{
+    const p = PIN_COORDS[k];
+    const icon = L.divIcon({
+      className:'leaflet-num-pin',
+      html:`<div class="pinmark">${i+1}</div>`,
+      iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-14]
+    });
+    L.marker([p.lat,p.lng], {icon}).addTo(map).bindPopup(`<strong>${p.label}</strong>`);
+  });
+
+  requestAnimationFrame(()=>{
+    map.invalidateSize();
+    if(latlngs.length===1) map.setView(latlngs[0], 15);
+    else map.fitBounds(latlngs, {padding:[30,30], maxZoom:16});
+  });
 }
 
 function renderDayView(day){
   const stops = STOPS.filter(s=>s.d===day.n);
-  const city = dayCity(stops);
-  const numMap = pinOrderMap(city, stops);
+  const numMap = pinOrderMap(stops);
   const cats = [...new Set(stops.map(s=>s.cat))];
   let html = `<div class="daymeta"><div class="date">${day.date} &middot; Day ${day.n} of 11</div><h2>${day.title}</h2></div>`;
   if(cats.length>1){
@@ -411,7 +429,7 @@ function renderDayView(day){
     cats.forEach(c=>{ html += `<span class="chip on" data-filter="${c}">${c}</span>`; });
     html += `</div>`;
   }
-  html += `<div class="mapbox"><div class="map-inner">${renderMapSVG(city, stops)}</div><div class="cap">Schematic map for orientation — numbers match the stop order below. Tap an address to open real directions.</div></div>`;
+  html += `<div class="mapbox"><div id="leafletmap-${day.n}" class="leafletmap"></div><div class="cap">Real street map — pinch or scroll to zoom in, just like a navigation app. Numbers match the stop order below (grouped by neighborhood); tap a stop's Apple/Google link for the exact address.</div></div>`;
   html += `<div class="cards">`;
   stops.forEach((s,i)=>{ html += stopCard(s, numMap, i); });
   html += `</div>`;
@@ -434,17 +452,17 @@ function renderOverview(){
       <div class="hotelcard">
         <h3>Fairmont Ambassador Seoul</h3>
         <div class="note">Dec 21&ndash;27 &middot; Yeouido</div>
-        <div class="addr"><a href="${mapsLink('Fairmont Ambassador Seoul, 108 Yeouidaero, Yeongdeungpo-gu, Seoul')}" target="_blank" rel="noopener">108 Yeouidaero, Yeongdeungpo-gu ↗</a></div>
+        <div class="addr">${addrHTML('Fairmont Ambassador Seoul, 108 Yeouidaero, Yeongdeungpo-gu, Seoul', '108 Yeouidaero, Yeongdeungpo-gu', true)}</div>
       </div>
       <div class="hotelcard">
         <h3>Grand Hyatt Taipei</h3>
         <div class="note">Dec 27&ndash;30 &middot; Xinyi District</div>
-        <div class="addr"><a href="${mapsLink('Grand Hyatt Taipei, 2 Songshou Rd, Xinyi District, Taipei')}" target="_blank" rel="noopener">2 Songshou Rd, Xinyi District ↗</a></div>
+        <div class="addr">${addrHTML('Grand Hyatt Taipei, 2 Songshou Rd, Xinyi District, Taipei', '2 Songshou Rd, Xinyi District', true)}</div>
       </div>
       <div class="hotelcard">
         <h3>Paradise City Incheon</h3>
         <div class="note">Dec 30&ndash;31 &middot; Yeongjong Island, near ICN</div>
-        <div class="addr"><a href="${mapsLink('Paradise City, 186 Yeongjonghaeannam-ro 321beon-gil, Jung-gu, Incheon')}" target="_blank" rel="noopener">186 Yeongjonghaeannam-ro 321beon-gil ↗</a></div>
+        <div class="addr">${addrHTML('Paradise City, 186 Yeongjonghaeannam-ro 321beon-gil, Jung-gu, Incheon', '186 Yeongjonghaeannam-ro 321beon-gil', true)}</div>
       </div>
     </div>
   </div>
@@ -531,6 +549,11 @@ function showView(id){
   if(el) el.classList.add("active");
   window.scrollTo({top:0, behavior:"instant"});
   try{ localStorage.setItem("kt-view", id); }catch(e){}
+  const m = /^day(\d+)$/.exec(id);
+  if(m){
+    const day = DAYS.find(d=>d.n===parseInt(m[1],10));
+    if(day) ensureLeafletMap(day, STOPS.filter(s=>s.d===day.n));
+  }
 }
 
 document.addEventListener("click", (e)=>{
