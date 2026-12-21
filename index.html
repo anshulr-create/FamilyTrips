@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Korea &amp; Taiwan Itinerary</title>
+<meta name="description" content="Family itinerary for the Dec 21–31, 2026 Seoul &amp; Taipei winter break trip.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b5742a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1a17" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KR+TW Trip">
+<style>
+  :root{
+    --bg:#faf6ef; --fg:#2b2622; --muted:#7a7268; --card:#ffffff; --border:#e8e0d2;
+    --accent:#b5742a; --accent-fg:#ffffff; --chip-bg:#f1ead9; --pin-fg:#2b2622;
+    --map-bg:#f3ecdd; --map-water:#cfe3e8; --map-line:#b5742a;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1c1a17; --fg:#eee7da; --muted:#a79d8c; --card:#262320; --border:#3a352e;
+      --accent:#e2a456; --accent-fg:#1c1a17; --chip-bg:#332c22; --pin-fg:#1c1a17;
+      --map-bg:#242019; --map-water:#1c3038; --map-line:#e2a456;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1c1a17; --fg:#eee7da; --muted:#a79d8c; --card:#262320; --border:#3a352e;
+    --accent:#e2a456; --accent-fg:#1c1a17; --chip-bg:#332c22; --pin-fg:#1c1a17;
+    --map-bg:#242019; --map-water:#1c3038; --map-line:#e2a456;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--fg); margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+  }
+  a{color:var(--accent);}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif; margin:0 0 4px;}
+  .wrap{max-width:980px;margin:0 auto;padding-block:20px 60px;}
+  header.top{padding-block:8px 16px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+  header.top h1{font-size:1.55rem;}
+  header.top .sub{color:var(--muted);font-size:.92rem;}
+  nav.tabs{
+    display:flex;gap:6px;overflow-x:auto;padding-block:10px;margin-bottom:18px;
+    border-bottom:1px solid var(--border);scrollbar-width:thin;
+  }
+  nav.tabs button{
+    flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--fg);
+    padding:7px 13px;border-radius:999px;font-size:.84rem;cursor:pointer;white-space:nowrap;
+  }
+  nav.tabs button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);}
+  .view{display:none;}
+  .view.active{display:block;}
+  .daymeta{margin-bottom:14px;}
+  .daymeta h2{font-size:1.3rem;}
+  .daymeta .date{color:var(--muted);font-size:.88rem;}
+  .filterbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px;}
+  .filterbar .chip{
+    border:1px solid var(--border);background:var(--chip-bg);color:var(--fg);
+    padding:4px 10px;border-radius:999px;font-size:.74rem;cursor:pointer;opacity:.55;
+  }
+  .filterbar .chip.on{opacity:1;}
+  .mapbox{
+    background:var(--map-bg);border:1px solid var(--border);border-radius:14px;
+    overflow:hidden;margin-bottom:18px;position:relative;
+  }
+  .mapbox svg{display:block;width:100%;height:auto;}
+  .mapbox .cap{padding:8px 12px;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);}
+  .pin-label{font-size:11px;fill:var(--pin-fg);paint-order:stroke;stroke:var(--map-bg);stroke-width:3px;font-family:inherit;}
+  .pin-num{font-size:11px;font-weight:700;fill:#fff;font-family:inherit;}
+  .route{fill:none;stroke:var(--map-line);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round;opacity:.8;}
+  .pin-dot{stroke:var(--card);stroke-width:2;cursor:pointer;}
+  .offmap{fill:var(--muted);font-size:11px;font-family:inherit;}
+  .arrow{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:3 4;}
+  .cards{display:flex;flex-direction:column;gap:10px;}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .card .num{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg);
+    font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;
+  }
+  .card .num.offmap{background:var(--muted);}
+  .card .body{flex:1;min-width:0;}
+  .card .row1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:3px;}
+  .card .time{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .card .title{font-weight:600;font-size:.98rem;}
+  .badge{
+    font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+    padding:2px 7px;border-radius:999px;color:#fff;
+  }
+  .badge.booked{background:#15803d;}
+  .badge.diet{background:#b45309;}
+  .addr{font-size:.82rem;margin:2px 0 4px;}
+  .addr a{text-decoration:none;}
+  .addr a:hover{text-decoration:underline;}
+  .details{font-size:.86rem;color:var(--fg);opacity:.9;line-height:1.4;}
+  .via{font-size:.78rem;color:var(--muted);margin-top:5px;font-style:italic;}
+  .daynav{display:flex;justify-content:space-between;margin-top:22px;gap:10px;}
+  .daynav button{
+    flex:1;border:1px solid var(--border);background:var(--card);color:var(--fg);
+    padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.86rem;
+  }
+  .hotelgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0 20px;}
+  .hotelcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;}
+  .hotelcard h3{font-size:1rem;}
+  .hotelcard .addr{margin-top:4px;}
+  .section{margin-bottom:26px;}
+  .section h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:10px;}
+  ul.plain{margin:0;padding-left:1.1em;font-size:.9rem;line-height:1.55;}
+  ul.plain li{margin-bottom:6px;}
+  .note{font-size:.84rem;color:var(--muted);margin-top:4px;}
+  .diettag{
+    display:inline-block;margin-top:6px;font-size:.78rem;background:var(--chip-bg);
+    border:1px solid var(--border);border-radius:8px;padding:4px 8px;
+  }
+  footer{color:var(--muted);font-size:.75rem;text-align:center;margin-top:30px;}
+  .offlinebar{display:none;background:#b45309;color:#fff;font-size:.78rem;text-align:center;padding:6px 10px;}
+  .offlinebar.show{display:block;}
+</style>
+</head>
+<body>
+<div class="offlinebar" id="offlinebar">You're offline — showing the saved copy of the itinerary.</div>
+<div class="wrap">
+  <header class="top">
+    <h1>Korea &amp; Taiwan Winter Break</h1>
+    <div class="sub">Dec 21&ndash;31, 2026 &middot; Anshul, Gurpreet, Neeka &amp; Anush &middot; Seoul &rarr; Taipei &rarr; Incheon</div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div id="views"></div>
+
+  <footer>Addresses and hours are best-available as of planning &mdash; worth a quick spot-check closer to the date. Tap any address to open it in Maps.</footer>
+</div>
+
+<script>
+/* ---------- category styling ---------- */
+const CATS = {
+  Transport:{c:"#64748b"}, Hotel:{c:"#2563eb"}, Sightseeing:{c:"#16a34a"},
+  Shopping:{c:"#8b5cf6"}, Food:{c:"#ea580c"}, Beauty:{c:"#db2777"},
+  Activity:{c:"#ca8a04"}, Free:{c:"#78716c"}
+};
+
+/* ---------- map pin geometry (approximate, for orientation only) ---------- */
+const MAPS = {
+  seoul:{ vb:"0 0 800 400",
+    pins:{
+      yeouido:{x:113,y:325,label:"Yeouido"},
+      oldtown:{x:410,y:65,label:"Jongno / Old Town"},
+      myeongdong:{x:400,y:124,label:"Myeongdong"},
+      namsan:{x:415,y:183,label:"Namsan"},
+      itaewon:{x:446,y:262,label:"Itaewon"},
+      seongsu:{x:734,y:214,label:"Seongsu-dong"},
+      gangnam:{x:693,y:300,label:"Cheongdam / Gangnam"},
+      nonhyeon:{x:606,y:343,label:"Nonhyeon-dong"}
+    },
+    deco: '<path d="M0,300 C150,340 250,310 330,320 C430,332 520,300 620,312 C700,320 760,300 800,305" stroke="var(--map-water)" stroke-width="26" fill="none" opacity=".8"/>'
+  },
+  taipei:{ vb:"0 0 600 700",
+    pins:{
+      xinyi:{x:488,y:535,label:"Xinyi (Taipei 101)"},
+      cks:{x:239,y:527,label:"CKS Memorial"},
+      wanhua:{x:113,y:515,label:"Longshan / Huaxi St"},
+      ximending:{x:159,y:490,label:"Ximending"},
+      shilin:{x:252,y:262,label:"Shilin"},
+      beitou:{x:124,y:14,label:"Beitou"}
+    },
+    deco: '<path d="M90,0 C60,120 110,220 90,330" stroke="var(--map-water)" stroke-width="18" fill="none" opacity=".6"/>'
+  },
+  incheon:{ vb:"0 0 700 300",
+    pins:{
+      icn:{x:574,y:116,label:"Incheon Airport"},
+      paradisecity:{x:260,y:174,label:"Paradise City"}
+    },
+    deco: '<path d="M0,250 C150,230 300,260 450,235 C550,220 630,235 700,210 L700,300 L0,300 Z" fill="var(--map-water)" opacity=".5"/>'
+  }
+};
+const OFFMAP = {
+  dmz:{dir:"north", label:"DMZ / Imjingak — ~55 km north"},
+  jiufenshifen:{dir:"east", label:"Jiufen &amp; Shifen — ~45–60 min away"}
+};
+
+/* ---------- itinerary data (mirrors the trip spreadsheet) ---------- */
+const DAYS = [
+ {n:1,date:"Mon, Dec 21",title:"Arrival (Seoul)"},
+ {n:2,date:"Tue, Dec 22",title:"Historic Seoul + Gwangjang Food Tour"},
+ {n:3,date:"Wed, Dec 23",title:"DMZ, Then a Light Recovery Afternoon"},
+ {n:4,date:"Thu, Dec 24",title:"Christmas Eve — Color Analysis, Cheongdam Watches &amp; Gangnam, Seongsu Shopping, Palace Optional"},
+ {n:5,date:"Fri, Dec 25",title:"Christmas Day — Insadong, 63 Building"},
+ {n:6,date:"Sat, Dec 26",title:"Myeongdong Beauty, Wellness &amp; Shopping Day"},
+ {n:7,date:"Sun, Dec 27",title:"Gwangjang Market (revisit?), then fly to Taipei"},
+ {n:8,date:"Mon, Dec 28",title:"Taipei 101 &amp; Central Taipei"},
+ {n:9,date:"Tue, Dec 29",title:"Private Jiufen &amp; Shifen Tour (confirmed)"},
+ {n:10,date:"Wed, Dec 30",title:"Beitou Hot Springs &amp; Ximending, then fly toward Seoul"},
+ {n:11,date:"Thu, Dec 31",title:"Paradise City Water Park &amp; Spa, then Departure"}
+];
+
+const STOPS = [
+ {d:1,t:"5:50pm",ti:"Land at Incheon International Airport (ICN)",cat:"Transport",addr:"Incheon International Airport, Incheon",det:"International arrival on Delta; immigration/customs ~60–75 min",pin:"icn"},
+ {d:1,t:"Evening",ti:"Private transfer to hotel",cat:"Transport",addr:"",det:"~60–75 min drive to Yeouido with evening traffic; book car in advance",pin:"yeouido"},
+ {d:1,t:"~7:30–8:30pm",ti:"Check in – Fairmont Ambassador Seoul",cat:"Hotel",addr:"108 Yeouidaero, Yeongdeungpo-gu, Seoul",det:"Hotel base for the Seoul leg (Yeouido, not Myeongdong)",pin:"yeouido"},
+ {d:1,t:"~8:30pm",ti:"Dinner – Cuisine R (Italian) or Yuklab Yeouido (Korean BBQ)",cat:"Food",addr:"Yuklab Yeouido: 42 Yeouinaru-ro, Units 238-239, Yeongdeungpo-gu, Seoul",det:"Cuisine R orders until 9:30pm Mon–Thu, Yuklab until 10pm. Skipping Izawa Yeouido (gyukatsu = beef cutlet only).",pin:"yeouido",diet:1},
+
+ {d:2,t:"Morning",ti:"Gyeongbokgung Palace",cat:"Sightseeing",addr:"161 Sajik-ro, Jongno-gu, Seoul",det:"Time around the Royal Guard Changing Ceremony",pin:"oldtown"},
+ {d:2,t:"Morning",ti:"National Palace Museum of Korea",cat:"Sightseeing",addr:"12 Hyoja-ro, Jongno-gu, Seoul",det:"Adjacent to Gyeongbokgung",pin:"oldtown"},
+ {d:2,t:"Morning",ti:"Bukchon Hanok Village",cat:"Sightseeing",addr:"Gyedong-gil, Jongno-gu, Seoul",det:"Traditional hanok neighborhood walk",pin:"oldtown"},
+ {d:2,t:"Lunch",ti:"Mogseogjeong (목석정)",cat:"Food",addr:"29 Palpan-gil, Jongno-gu, Seoul",det:"Hanjeongsik tasting course, ₩48,000–98,000/pp; reservation required via Catchtable, no walk-ins, reportedly closed Mon–Tue",pin:"oldtown"},
+ {d:2,t:"Lunch (backup)",ti:"Tosokchon",cat:"Food",addr:"5 Jahamun-ro 5-gil, Jongno-gu, Seoul",det:"Classic samgyetang (ginseng chicken soup), walk-in friendly",pin:"oldtown"},
+ {d:2,t:"Afternoon",ti:"Relaxed block – Bukchon/Samcheong-dong cafes or hotel downtime",cat:"Free",addr:"",det:"No cross-town dash today — Cheongdam visit moved to Day 4",pin:"oldtown"},
+ {d:2,t:"6:00pm",ti:"Gwangjang Market Food Tour (booked)",cat:"Food",addr:"88 Changgyeonggung-ro, Jongno-gu, Seoul (meet at Jongno 5-ga Station Exit 7)",det:"GetYourGuide, ~$79/pp, 2 hrs, 10 food samples + drinks; confirm alcohol/drinking-games handling for teens. The market's signature yukhoe (raw beef) isn't an option for your son — stick to bindaetteok/mayak gimbap/sundae etc.",pin:"oldtown",diet:1,via:"Subway Line 3 to Jongno 3-ga (~15–20 min from Jongno-gu, ~25–30 min from the Fairmont), or a Kakao T taxi"},
+
+ {d:3,t:"6:30am",ti:"DMZ Private Tour (booked)",cat:"Activity",addr:"Hotel pickup – Fairmont, Yeouido",det:"Third Tunnel, DORA Observatory, Imjingak Park; back ~2:30–3pm",pin:"dmz"},
+ {d:3,t:"Afternoon",ti:"Free afternoon – rest at the hotel",cat:"Free",addr:"",det:"Deliberately kept light after the early DMZ morning, since Day 4 is now a full shopping day. IFC Mall is right next door if anyone wants to wander.",pin:"yeouido"},
+ {d:3,t:"Evening",ti:"Dinner – keep it easy near the hotel",cat:"Food",addr:"",det:"Repeat Cuisine R or Yuklab Yeouido from Day 1, or try IFC Mall. No reservations, no cross-town trip — Seongsu shopping and Esmero have moved to Day 4 (Esmero dropped entirely; it no longer has a clean dinner slot once Day 4 is anchored by Gebangsikdang, but it's worth considering as a Day 4 lunch alternative instead).",pin:"yeouido"},
+
+ {d:4,t:"Morning (optional)",ti:"Changdeokgung Palace — optional",cat:"Sightseeing",addr:"99 Yulgok-ro, Jongno-gu, Seoul",det:"Self-paced palace grounds, standard admission, Secret Garden tour skipped on purpose. Make this call based on how everyone's feeling after the DMZ tour — skipping it gives a much easier run into the shopping afternoon, and nothing else today depends on it.",pin:"oldtown",via:"Kakao T taxi ~25–30 min from the Fairmont, or subway Line 5 → Line 3 transfer ~35–40 min"},
+ {d:4,t:"Lunch (optional)",ti:"Ikseon-dong Hanok Village — optional",cat:"Food",addr:"Ikseon-dong, Jongno-gu, Seoul",det:"Only if doing the palace",pin:"oldtown"},
+ {d:4,t:"11:00am–1:00pm (booked)",ti:"Colorize – Personal Color Analysis (3 people)",cat:"Beauty",addr:"4F, Seojin Building, 173 Saimdang-ro, Seocho-gu, Seoul (near Gangnam Station, Exit 5)",det:"Confirmed and booked for 3 people, 11:00am–1:00pm (2-hour session). Replaces the previously-considered Colozart/Ocollor Yeouido booking on Day 5. Note: this runs right up against Colorize's own 1–2pm lunch break, so plan to wrap right on time.",pin:"gangnam",via:"Kakao T taxi ~25–30 min from the Fairmont, or subway Line 5 → Line 2 transfer ~35–40 min; from Changdeokgung (if doing the palace first), subway Line 3 → Line 2 transfer ~25–30 min or taxi ~20 min"},
+ {d:4,t:"~1:00–1:30pm",ti:"Quick lunch near Gangnam Station",cat:"Food",addr:"Gangnam-gu, Seoul",det:"Something fast right around the Colorize session, before heading to Vacheron",pin:"gangnam"},
+ {d:4,t:"~1:30pm",ti:"Vacheron Constantin – Maison 1755 Seoul",cat:"Shopping",addr:"430 Apgujeong-ro, Cheongdam-dong, Gangnam-gu, Seoul",det:"Open 11am–8pm; request an appointment in advance — now aiming for ~1:30pm, after the Colorize session wraps at 1pm, with a clean handoff to the 2pm AP appointment next door",pin:"gangnam",via:"Kakao T taxi ~15–20 min from Gangnam Station"},
+ {d:4,t:"2:00pm",ti:"Audemars Piguet – AP House Seoul (booked)",cat:"Shopping",addr:"Cheongdam Fashion Street, Cheongdam-dong, Gangnam-gu, Seoul",det:"Appointment confirmed for 2:00pm on the 24th; backup counter at Shinsegae Gangnam, 176 Sinbanpo-ro, 3F",pin:"gangnam",via:"Walk — same street as Vacheron"},
+ {d:4,t:"Afternoon",ti:"Garosu-gil",cat:"Shopping",addr:"Sinsa-dong, Gangnam-gu, Seoul",det:"Boutique/cafe street; check if ginkgo winter lighting is on this year",pin:"gangnam",via:"10–15 min walk from AP House, or a quick taxi"},
+ {d:4,t:"Afternoon",ti:"BAPE Dosan / Gangnam Station underground arcade",cat:"Shopping",addr:"Apgujeong / Gangnam-gu, Seoul",det:"Same area as Garosu-gil, no extra travel",pin:"gangnam"},
+ {d:4,t:"Late afternoon",ti:"Musinsa Megastore / Musinsa Kicks",cat:"Shopping",addr:"83 Yeonmujang-gil, 1-2F, Seongdong-gu, Seoul",det:"Seongsu streetwear flagship — moved here, late afternoon, so the fixed Colorize (11am) and AP (2pm) anchors both come first",pin:"seongsu",via:"Subway Line 2 direct from the Apgujeong/Cheongdam area, ~10–15 min"},
+ {d:4,t:"Late afternoon",ti:"ADER ERROR Seongsu Space",cat:"Shopping",addr:"82 Seongsui-ro, Seongdong-gu, Seoul",det:"",pin:"seongsu"},
+ {d:4,t:"Late afternoon",ti:"Kith Seoul",cat:"Shopping",addr:"Seongsu-dong, Seongdong-gu, Seoul",det:"Exact address unconfirmed — check closer to date",pin:"seongsu"},
+ {d:4,t:"Late afternoon",ti:"HAUS NOWHERE",cat:"Shopping",addr:"433 Ttukseom-ro, Seongdong-gu, Seoul",det:"Possible overlap with Gentle Monster Seongsu — verify",pin:"seongsu"},
+ {d:4,t:"Late afternoon",ti:"Matin Kim flagship",cat:"Shopping",addr:"Seongsu-dong 2(i)-ga, Seongdong-gu, Seoul",det:"Sources disagree on exact street number",pin:"seongsu"},
+ {d:4,t:"Late afternoon",ti:"emis Seongsu",cat:"Shopping",addr:"Seongsu 1(il)-ga 2-dong, Seongdong-gu, Seoul",det:"",pin:"seongsu"},
+ {d:4,t:"Snack (optional)",ti:"Namjimneut (Thai) or Gangjin Sutbul Galbi (Korean BBQ)",cat:"Food",addr:"32 Yeonmujang 5ga-gil B1 / 36 Ttukseom-ro 13-gil 5F, Seongdong-gu, Seoul",det:"Now just an optional bite while shopping in Seongsu, not a formal meal. Namjimneut is mostly seafood/pork (sous-vide pork, khao kha moo) — the easier pick for your son. Gangjin Sutbul Galbi defaults to beef short ribs; confirm a pork (dwaeji) galbi option first. Esmero (Spanish tapas, same neighborhood, 36 Ttukseom-ro 13-gil 9F) is also worth considering here.",pin:"seongsu",diet:1},
+ {d:4,t:"6:30pm",ti:"Dinner – Gebangsikdang Nonhyeon (booked)",cat:"Food",addr:"118-20 Nonhyeon-dong, Gangnam-gu, Seoul",det:"Soy-marinated raw crab (ganjang gejang) specialist; Michelin Bib Gourmand 2018–2025 (confirm current status)",pin:"nonhyeon",via:"Subway Line 2 direct from Seongsu back toward Nonhyeon-dong"},
+ {d:4,t:"Evening, after dinner (optional)",ti:"Cheonggyecheon Stream winter lights / Seoul Winter Festa — optional",cat:"Sightseeing",addr:"Gwanghwamun Plaza area, Jongno-gu, Seoul",det:"This is now a genuinely packed day (Colorize, Cheongdam, Seongsu, Nonhyeon) — treat the evening lights as optional too if everyone's ready to call it a night after dinner. ~30–40 min back to Jongno-gu after dinner; illuminations look best after dark anyway.",pin:"oldtown",via:"Kakao T taxi ~25–30 min at night (subway needs a transfer, about the same door-to-door time)"},
+
+ {d:5,t:"Midday/afternoon",ti:"Insadong",cat:"Sightseeing",addr:"Insadong-gil, Jongno-gu, Seoul",det:"No fixed morning commitment now (personal color analysis moved to Day 4) — a good day to sleep in a bit after Christmas Eve. Crafts, galleries, tea houses; check Christmas Day hours for smaller shops",pin:"oldtown",via:"Kakao T taxi ~25–30 min from Yeouido, or subway Line 5 → Line 3 transfer ~30 min"},
+ {d:5,t:"Evening",ti:"63 Building",cat:"Sightseeing",addr:"50 63-ro, Yeongdeungpo-gu, Seoul",det:"Observation deck + aquarium; combo ticket cheaper online",pin:"yeouido"},
+ {d:5,t:"Dinner",ti:"Gaetbeorui Jogae Yeouido",cat:"Food",addr:"2F, Geukdong VIP Bldg, 15-1 Gukhoe-daero 70-gil, Yeongdeungpo-gu, Seoul",det:"Korean clam hot pot, open daily to 10pm",pin:"yeouido"},
+
+ {d:6,t:"10:00am",ti:"Juno Hair Myeongdong – head spa",cat:"Beauty",addr:"8 Myeongdong 7-gil, 3F, Jung-gu, Seoul",det:"Confirm this Art Theater branch is the one doing the booking",pin:"myeongdong",via:"Kakao T taxi ~25–30 min from the Fairmont, or subway Line 5 → Line 4 transfer ~30 min"},
+ {d:6,t:"Late morning",ti:"Olive Young / innisfree / Aritaum + skin diagnosis kiosk",cat:"Shopping",addr:"Myeongdong, Jung-gu, Seoul",det:"Olive Young kiosk is free, walk-in, multi-brand",pin:"myeongdong"},
+ {d:6,t:"2:30pm",ti:"Laneige flagship – Neeka: Lip Mask (booked)",cat:"Beauty",addr:"8 Myeongdong 8-gil, Jung-gu, Seoul",det:"Custom color-matched lip mask fitting",pin:"myeongdong"},
+ {d:6,t:"2:40pm",ti:"Laneige flagship – Gurpreet: Neo Foundation (booked)",cat:"Beauty",addr:"8 Myeongdong 8-gil, Jung-gu, Seoul",det:"Custom color-matched foundation fitting",pin:"myeongdong"},
+ {d:6,t:"3:00pm",ti:"Laneige flagship – Gurpreet: Sleep Mask (booked)",cat:"Beauty",addr:"8 Myeongdong 8-gil, Jung-gu, Seoul",det:"Custom-blended sleeping mask fitting",pin:"myeongdong"},
+ {d:6,t:"3:20pm",ti:"Laneige flagship – Neeka: Neo Cushion (booked)",cat:"Beauty",addr:"8 Myeongdong 8-gil, Jung-gu, Seoul",det:"Custom color-matched cushion foundation fitting",pin:"myeongdong"},
+ {d:6,t:"4:30pm",ti:"Laneige flagship – Gurpreet: Neo Cushion (booked)",cat:"Beauty",addr:"8 Myeongdong 8-gil, Jung-gu, Seoul",det:"Custom color-matched cushion foundation fitting",pin:"myeongdong"},
+ {d:6,t:"4:30pm",ti:"Laneige flagship – Neeka: Neo Foundation (booked)",cat:"Beauty",addr:"8 Myeongdong 8-gil, Jung-gu, Seoul",det:"Custom color-matched foundation fitting",pin:"myeongdong"},
+ {d:6,t:"2–5pm",ti:"War Memorial of Korea",cat:"Sightseeing",addr:"29 Itaewon-ro, Yongsan-gu, Seoul",det:"For dad + son while others are at Laneige",pin:"itaewon",via:"Subway Line 4 → Line 6 transfer at Samgakji, or Kakao T taxi, ~15–20 min from Myeongdong"},
+ {d:6,t:"Early evening",ti:"Dinner – Mokmyeoksanbang",cat:"Food",addr:"71 Toegye-ro 20-gil, 1F, Jung-gu, Seoul",det:"Hanok-style bibimbap/ssambap, ₩12,500–14,500/dish — eat BEFORE going up, closes 7:30pm. Bibimbaps are beef (bulgogi/raw yukhoe) — get your son the Spicy Pork Ssambap instead.",pin:"namsan",diet:1,via:"Kakao T taxi ~10–15 min from Myeongdong, or ~10 min from Itaewon"},
+ {d:6,t:"Evening",ti:"N Seoul Tower (Namsan cable car)",cat:"Sightseeing",addr:"105 Namsangongwon-gil, Yongsan-gu, Seoul",det:"Night view + winter lights, after dinner",pin:"namsan"},
+
+ {d:7,t:"Morning",ti:"Gwangjang Market (revisit?)",cat:"Food",addr:"88 Changgyeonggung-ro, Jongno-gu, Seoul",det:"Street food — decide if repeat or swap",pin:"oldtown"},
+ {d:7,t:"Early afternoon",ti:"Head to ICN for Taipei flight",cat:"Transport",addr:"Incheon International Airport, Incheon",det:"",pin:"icn"},
+ {d:7,t:"Afternoon",ti:"Fly ICN to TPE",cat:"Transport",addr:"",det:"~2h40m flight; Korean Air / EVA / China Airlines / T'way",pin:null},
+ {d:7,t:"Evening",ti:"Check in – Grand Hyatt Taipei (booked)",cat:"Hotel",addr:"2 Songshou Rd, Xinyi District, Taipei 110061",det:"Directly adjacent to Taipei 101 and the World Trade Center",pin:"xinyi",via:"Airport MRT + taxi, or a direct taxi/Uber the whole way, ~45–60 min from Taoyuan Airport"},
+ {d:7,t:"Dinner",ti:"Din Tai Fung",cat:"Food",addr:"Taipei 101 Mall, B1, No. 45 Shifu Rd, Xinyi District, Taipei",det:"Dumplings, pork chop fried rice — fine for your son as-is; expect a queue, use the line-up app",pin:"xinyi"},
+ {d:7,t:"Dinner (alt)",ti:"Host Shabu",cat:"Food",addr:"Xinyi District, Taipei",det:"Hot pot; have your son pick chicken/pork/seafood slices instead of the usual beef/lamb",pin:"xinyi",diet:1},
+
+ {d:8,t:"Morning",ti:"Taipei 101 Observatory",cat:"Sightseeing",addr:"No. 7, Section 5, Xinyi Road, Xinyi District, Taipei",det:"",pin:"xinyi"},
+ {d:8,t:"Morning",ti:"Xiangshan (Elephant Mountain) hike",cat:"Sightseeing",addr:"Xinyi District, Taipei",det:"Trailhead near Taipei 101; short, manageable for teens",pin:"xinyi"},
+ {d:8,t:"Afternoon",ti:"Chiang Kai-shek Memorial Hall",cat:"Sightseeing",addr:"No. 21, Zhongshan South Road, Zhongzheng District, Taipei",det:"",pin:"cks",via:"MRT Red Line with a transfer toward the Blue Line, or a direct taxi/Uber, ~20–25 min from Xinyi"},
+ {d:8,t:"Afternoon",ti:"Longshan Temple",cat:"Sightseeing",addr:"No. 211, Guangzhou Street, Wanhua District, Taipei",det:"",pin:"wanhua",via:"MRT Blue Line, ~10–15 min from CKS Memorial"},
+ {d:8,t:"Lunch",ti:"Wang's Broth (小王煮瓜)",cat:"Food",addr:"Huaxi Street Night Market, Wanhua District, Taipei",det:"Michelin Bib Gourmand, minced pork / braised pork rice",pin:"wanhua"},
+ {d:8,t:"Lunch",ti:"Yuan Fang Gua Bao (源芳券包)",cat:"Food",addr:"No. 17-2, Huaxi St, Wanhua District, Taipei",det:"Michelin-recommended “Taiwanese hamburger” (pork belly)",pin:"wanhua"},
+ {d:8,t:"Evening",ti:"Shilin Night Market – Hot-Star (豪大大雞排)",cat:"Food",addr:"No. 113, Wenlin Rd, Shilin District, Taipei",det:"Famous oversized fried chicken cutlet, opens 3pm",pin:"shilin",via:"MRT Red Line direct from the Longshan/Wanhua area, ~25–30 min, no transfer"},
+ {d:8,t:"Evening",ti:"Shilin – Zhong Cheng Hao Fried Oyster Omelette",cat:"Food",addr:"Shilin Night Market, B1 food court, Shilin District, Taipei",det:"Popular oyster omelette stall",pin:"shilin"},
+
+ {d:9,t:"9:00am",ti:"Private Jiufen &amp; Shifen Tour – Hotel Pickup (booked)",cat:"Activity",addr:"Grand Hyatt Taipei, 2 Songshou Rd, Xinyi District, Taipei",det:"Confirmed and booked through the hotel concierge, replacing the previously-planned tour operator. 8-hour private tour covering Jiufen's hillside old street (the lantern-lit teahouse alleys that inspired Spirited Away comparisons) and Shifen's sky lantern release + waterfall — driver/guide handles transport between the two towns.",pin:"xinyi"},
+ {d:9,t:"Day trip",ti:"Jiufen Old Street",cat:"Activity",addr:"Jishan St, Ruifang District, New Taipei City 224",det:"Lantern-lit teahouse alleys; treat as the day's grazing-street food stop",pin:"jiufenshifen"},
+ {d:9,t:"Day trip",ti:"Grandma Lai's Taro Balls",cat:"Food",addr:"No. 143, Jishan St, Ruifang District, New Taipei City 224",det:"Signature warm taro-ball dessert soup",pin:"jiufenshifen"},
+ {d:9,t:"Day trip",ti:"Zhang Ji Traditional Fishballs",cat:"Food",addr:"No. 25, Jishan St, Ruifang District, New Taipei City 224",det:"Fish ball soup",pin:"jiufenshifen"},
+ {d:9,t:"Day trip",ti:"Ah Zhu Peanut Ice Cream",cat:"Food",addr:"No. 20, Jishan St, Ruifang District, New Taipei City 224",det:"Peanut shavings + ice cream in a popiah wrap",pin:"jiufenshifen"},
+ {d:9,t:"Day trip",ti:"Shifen Old Street + sky lantern release",cat:"Activity",addr:"No. 81, Shifen St, Shifen Village, Pingxi District, New Taipei City 226",det:"Waterfall nearby; thin on real restaurants. Private tour returns to the Grand Hyatt by ~5:00pm.",pin:"jiufenshifen"},
+
+ {d:10,t:"Morning",ti:"Beitou Hot Springs",cat:"Activity",addr:"Beitou District, Taipei",det:"Public baths or spa hotel day pass; Thermal Valley / Beitou Museum area",pin:"beitou",via:"MRT Red Line direct from Xinyi/Taipei 101, ~35–40 min (one transfer), or a direct taxi/Uber ~25–30 min"},
+ {d:10,t:"Breakfast",ti:"Good Morning Warriors (早安勇士)",cat:"Food",addr:"Beitou District, Taipei",det:"Burger-focused, but also a rosemary grilled chicken-leg brunch plate — safer bet for your son",pin:"beitou",diet:1},
+ {d:10,t:"Breakfast (alt)",ti:"No Sleep Workshop",cat:"Food",addr:"Beitou District, Taipei",det:"Brunch 10am–5pm",pin:"beitou"},
+ {d:10,t:"Coffee (alt)",ti:"Mountain Talk (山上聊)",cat:"Food",addr:"No. 3-17, Zhuzihu Rd, Beitou District, Taipei",det:"Scenic views, further out toward Zhuzihu",pin:"beitou"},
+ {d:10,t:"Early afternoon",ti:"Ximending",cat:"Shopping",addr:"Wanhua/Zhongzheng border, Taipei (Hanzhong St/Chengdu Rd)",det:"Last-minute shopping",pin:"ximending",via:"MRT Red Line with a transfer to the Blue/Green Line, ~20–25 min from Beitou, or a taxi/Uber if carrying bags"},
+ {d:10,t:"Lunch",ti:"Gan Mei Alley (甜妹弄堂)",cat:"Food",addr:"No. 130, Kunming St, Wanhua District, Taipei 108",det:"Taiwanese/Hakka food, Hakka pounded tea (lei cha) — the better pick for your son",pin:"ximending"},
+ {d:10,t:"Lunch (alt)",ti:"Lao Shan Dong Beef Noodles",cat:"Food",addr:"Wan Nian Building, No. 70, Xining South Rd, Wanhua District, Taipei",det:"Michelin Bib Gourmand — but a beef-only specialist, really a skip for your son",pin:"ximending",diet:1},
+ {d:10,t:"Lunch (alt)",ti:"Sushiro",cat:"Food",addr:"No. 41, Section 1, Zhonghua Rd, Zhongzheng District, Taipei",det:"Conveyor-belt sushi, teen-friendly",pin:"ximending"},
+ {d:10,t:"Evening",ti:"Fly TPE to ICN",cat:"Transport",addr:"Taoyuan International Airport (TPE)",det:"Evening flight back to Seoul",pin:null,via:"Airport MRT from Taipei Main Station (~35–40 min) plus the ride in from Ximending, or a direct taxi/Uber the whole way (~45–60 min) — leave a good buffer"},
+ {d:10,t:"Night",ti:"Transfer to Paradise City Incheon (near ICN)",cat:"Hotel",addr:"186 Yeongjonghaeannam-ro 321beon-gil, Jung-gu, Incheon",det:"Free shuttle ~15 min from T1/T2, or taxi ~10 min; likely a late arrival — save CIMER/Wonderbox for Dec 31 morning",pin:"paradisecity"},
+
+ {d:11,t:"Morning",ti:"CIMER Aqua Spa &amp; Jjimjil Spa (family)",cat:"Activity",addr:"Paradise City, 186 Yeongjonghaeannam-ro 321beon-gil, Jung-gu, Incheon",det:"Indoor/outdoor pools, slides, infinity pool, plus Korean jjimjilbang saunas; Aqua Spa is ages 10+ — book ahead, bring swimsuits",pin:"paradisecity"},
+ {d:11,t:"Midday (optional)",ti:"Massage – The Spa at Paradise",cat:"Beauty",addr:"Hotel Paradise, Red Wing 3F, Yeongjong Island, Incheon",det:"For the adults while the kids keep swimming; ~₩275,000–516,000/person; call ahead, +82-32-729-2440",pin:"paradisecity"},
+ {d:11,t:"Lunch",ti:"Lunch at Paradise City",cat:"Food",addr:"Paradise City, Yeongjong Island, Incheon",det:"Resort dining/food court",pin:"paradisecity"},
+ {d:11,t:"Early afternoon",ti:"Checkout – Paradise City Incheon",cat:"Hotel",addr:"186 Yeongjonghaeannam-ro 321beon-gil, Jung-gu, Incheon",det:"",pin:"paradisecity"},
+ {d:11,t:"~4:30–5pm",ti:"Head to ICN for departure",cat:"Transport",addr:"Incheon International Airport, Incheon",det:"6:45pm departure — only ~10–15 min from Paradise City",pin:"icn"}
+];
+
+/* ---------- helpers ---------- */
+function mapsLink(addr){
+  if(!addr) return null;
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+}
+function cityForPin(pin){
+  if(!pin) return null;
+  if(pin==="dmz") return "seoul";
+  if(pin==="jiufenshifen") return "taipei";
+  if(MAPS.seoul.pins[pin]) return "seoul";
+  if(MAPS.taipei.pins[pin]) return "taipei";
+  if(MAPS.incheon.pins[pin]) return "incheon";
+  return null;
+}
+function cleanTitle(ti){ return ti.replace(/\s*\(booked\)/i,""); }
+function isBooked(ti){ return /\(booked\)/i.test(ti); }
+
+function renderMapSVG(cityKey, stops){
+  const city = MAPS[cityKey];
+  if(!city) return "";
+  // unique pins in order of first appearance (in-map only)
+  const order = [];
+  const offmap = [];
+  stops.forEach(s=>{
+    if(!s.pin) return;
+    if(OFFMAP[s.pin]){ if(!offmap.includes(s.pin)) offmap.push(s.pin); return; }
+    if(cityForPin(s.pin)!==cityKey) return;
+    if(!order.includes(s.pin)) order.push(s.pin);
+  });
+  let svg = `<svg viewBox="${city.vb}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<rect x="0" y="0" width="100%" height="100%" fill="var(--map-bg)"/>`;
+  svg += city.deco;
+  // route line
+  if(order.length>1){
+    const pts = order.map(k=>{const p=city.pins[k];return p.x+","+p.y;}).join(" ");
+    svg += `<polyline class="route" points="${pts}"/>`;
+  }
+  // pins
+  order.forEach((k,i)=>{
+    const p = city.pins[k];
+    svg += `<circle class="pin-dot" cx="${p.x}" cy="${p.y}" r="11" fill="var(--accent)"><title>${p.label}</title></circle>`;
+    svg += `<text class="pin-num" x="${p.x}" y="${p.y+4}" text-anchor="middle">${i+1}</text>`;
+    svg += `<text class="pin-label" x="${p.x}" y="${p.y-16}" text-anchor="middle">${p.label}</text>`;
+  });
+  // off-map arrows
+  offmap.forEach((k,i)=>{
+    const info = OFFMAP[k];
+    const vbw = parseFloat(city.vb.split(" ")[2]), vbh = parseFloat(city.vb.split(" ")[3]);
+    let x1,y1,x2,y2,tx,ty,anchor;
+    if(info.dir==="north"){ x1=vbw*0.55; y1=30; x2=x1; y2=2; tx=x1; ty=46; anchor="middle"; }
+    else { x1=vbw-30; y1=vbh*0.5; x2=vbw-2; y2=y1; tx=vbw-36; ty=y1-10; anchor="end"; }
+    svg += `<line class="arrow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    svg += `<text class="offmap" x="${tx}" y="${ty}" text-anchor="${anchor}">${info.label}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function pinOrderMap(cityKey, stops){
+  const order = [];
+  stops.forEach(s=>{
+    if(!s.pin || OFFMAP[s.pin]) return;
+    if(cityForPin(s.pin)!==cityKey) return;
+    if(!order.includes(s.pin)) order.push(s.pin);
+  });
+  const map = {};
+  order.forEach((k,i)=>map[k]=i+1);
+  return map;
+}
+
+function stopCard(s, numMap, idx){
+  const cat = CATS[s.cat] || {c:"#999"};
+  const booked = isBooked(s.ti);
+  const title = cleanTitle(s.ti);
+  const link = mapsLink(s.addr);
+  const isOff = s.pin && OFFMAP[s.pin];
+  const num = s.pin && !isOff ? (numMap[s.pin]||"") : "";
+  return `<div class="card" data-day="${s.d}" data-cat="${s.cat}">
+    <div class="num ${isOff?'offmap':''}">${isOff? '↗' : (num||'·')}</div>
+    <div class="body">
+      <div class="row1">
+        <span class="time">${s.t}</span>
+        <span class="title">${title}</span>
+        <span class="badge" style="background:${cat.c}">${s.cat}</span>
+        ${booked?'<span class="badge booked">Booked</span>':''}
+        ${s.diet?'<span class="badge diet">Dietary note</span>':''}
+      </div>
+      ${s.addr? `<div class="addr">${link?`<a href="${link}" target="_blank" rel="noopener">${s.addr} ↗</a>`:s.addr}</div>`:""}
+      ${s.det? `<div class="details">${s.det}</div>`:""}
+      ${s.via? `<div class="via">→ ${s.via}</div>`:""}
+    </div>
+  </div>`;
+}
+
+function dayCity(stops){
+  for(const s of stops){ const c = cityForPin(s.pin); if(c && !OFFMAP[s.pin]) return c; }
+  for(const s of stops){ if(s.pin && OFFMAP[s.pin]) return cityForPin(s.pin); }
+  return "seoul";
+}
+
+function renderDayView(day){
+  const stops = STOPS.filter(s=>s.d===day.n);
+  const city = dayCity(stops);
+  const numMap = pinOrderMap(city, stops);
+  const cats = [...new Set(stops.map(s=>s.cat))];
+  let html = `<div class="daymeta"><div class="date">${day.date} &middot; Day ${day.n} of 11</div><h2>${day.title}</h2></div>`;
+  if(cats.length>1){
+    html += `<div class="filterbar" data-day="${day.n}">`;
+    html += `<span class="chip on" data-filter="All">All</span>`;
+    cats.forEach(c=>{ html += `<span class="chip on" data-filter="${c}">${c}</span>`; });
+    html += `</div>`;
+  }
+  html += `<div class="mapbox"><div class="map-inner">${renderMapSVG(city, stops)}</div><div class="cap">Schematic map for orientation — numbers match the stop order below. Tap an address to open real directions.</div></div>`;
+  html += `<div class="cards">`;
+  stops.forEach((s,i)=>{ html += stopCard(s, numMap, i); });
+  html += `</div>`;
+  html += `<div class="daynav">`;
+  html += day.n>1 ? `<button data-go="day${day.n-1}">← Day ${day.n-1}</button>` : `<button data-go="overview">← Overview</button>`;
+  html += day.n<11 ? `<button data-go="day${day.n+1}">Day ${day.n+1} →</button>` : `<button data-go="notes">Notes →</button>`;
+  html += `</div>`;
+  return html;
+}
+
+function renderOverview(){
+  return `
+  <div class="section">
+    <h2>Trip at a Glance</h2>
+    <p>11 days &middot; Seoul (7 nights, split across two stays) &rarr; Taipei (3 nights) &rarr; back to an airport resort near Incheon for the last night. International flights on the original Delta round-trip ticket into and out of <b>ICN</b>; ICN&harr;TPE booked separately.</p>
+  </div>
+  <div class="section">
+    <h2>Where You're Staying</h2>
+    <div class="hotelgrid">
+      <div class="hotelcard">
+        <h3>Fairmont Ambassador Seoul</h3>
+        <div class="note">Dec 21&ndash;27 &middot; Yeouido</div>
+        <div class="addr"><a href="${mapsLink('Fairmont Ambassador Seoul, 108 Yeouidaero, Yeongdeungpo-gu, Seoul')}" target="_blank" rel="noopener">108 Yeouidaero, Yeongdeungpo-gu ↗</a></div>
+      </div>
+      <div class="hotelcard">
+        <h3>Grand Hyatt Taipei</h3>
+        <div class="note">Dec 27&ndash;30 &middot; Xinyi District</div>
+        <div class="addr"><a href="${mapsLink('Grand Hyatt Taipei, 2 Songshou Rd, Xinyi District, Taipei')}" target="_blank" rel="noopener">2 Songshou Rd, Xinyi District ↗</a></div>
+      </div>
+      <div class="hotelcard">
+        <h3>Paradise City Incheon</h3>
+        <div class="note">Dec 30&ndash;31 &middot; Yeongjong Island, near ICN</div>
+        <div class="addr"><a href="${mapsLink('Paradise City, 186 Yeongjonghaeannam-ro 321beon-gil, Jung-gu, Incheon')}" target="_blank" rel="noopener">186 Yeongjonghaeannam-ro 321beon-gil ↗</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>Already Booked</h2>
+    <ul class="plain">
+      <li>Private DMZ tour &mdash; Dec 23, 6:30am pickup</li>
+      <li>Laneige flagship beauty appointments &mdash; Dec 26, 2:30&ndash;4:30pm+, six individually-timed slots for Gurpreet &amp; Neeka</li>
+      <li>Gwangjang Market food tour &mdash; Dec 22, 6pm</li>
+      <li>Colorize &mdash; Personal Color Analysis &mdash; Dec 24, 11:00am&ndash;1:00pm, confirmed and booked for 3 people at the Gangnam branch (near Gangnam Station Exit 5)</li>
+      <li>Gebangsikdang Nonhyeon dinner &mdash; Dec 24, 6:30pm</li>
+      <li>Juno Hair Myeongdong head spa &mdash; Dec 26, 10am</li>
+      <li>Grand Hyatt Taipei &mdash; Dec 27&ndash;30</li>
+      <li>Private Jiufen &amp; Shifen tour &mdash; Dec 29, 9am hotel pickup, 8 hours, via the hotel concierge</li>
+    </ul>
+  </div>
+  <div class="section">
+    <h2>Dietary Note</h2>
+    <p>Anush doesn't eat red meat (beef/lamb) but does eat chicken, pork, and seafood. Stops with a dietary note throughout the trip are flagged with an amber <span class="badge diet">Dietary note</span> badge and a line in the details explaining the swap or substitute.</p>
+  </div>
+  <div class="section">
+    <h2>Jump to a Day</h2>
+    <ul class="plain">
+      ${DAYS.map(d=>`<li><a href="#" data-go="day${d.n}">Day ${d.n} &mdash; ${d.date}: ${d.title}</a></li>`).join("")}
+    </ul>
+  </div>`;
+}
+
+const NOTES = [
+ "Day 4 was restructured again (Dec 17 update): Colorize personal color analysis is now confirmed for 11:00am–1:00pm, booked for 3 people, near Gangnam Station. That booking bumped the Seongsu-dong shopping circuit from late morning to late afternoon, and shifted the Vacheron Constantin visit from ~1:00pm to ~1:30pm so it falls after Colorize wraps. The previously-considered Colozart/Ocollor Yeouido color analysis booking (which was going to be Day 5) is no longer needed.",
+ "Day 9's Jiufen/Shifen outing is now a confirmed private tour (Dec 14 update): the Grand Hyatt Taipei's concierge arranged and confirmed a private tour to the same Jiufen/Shifen locations, replacing the previously-considered tour operator. 9:00am hotel pickup, 8 hours, back around 5:00pm — no further booking needed.",
+ "Day 3 and Day 4 were restructured (Dec 14 update): Day 3 is now just the DMZ tour plus a deliberately free, rest-at-the-hotel afternoon and an easy dinner near Yeouido — no more Seongsu shopping that day. Day 4 absorbs the Seongsu-dong shopping circuit on top of its existing Cheongdam/Gangnam shopping and the Audemars Piguet/Vacheron/Garosu-gil/Gebangsikdang plan, making it a full shopping-focused Christmas Eve. Changdeokgung Palace is now explicitly optional that morning. Esmero (Spanish tapas, Seongsu) was dropped as a fixed dinner but is still worth considering as a snack while shopping in Seongsu on Day 4.",
+ "Day 4 is now a genuinely packed route (optional Jongno-gu palace → Gangnam Station for Colorize → Cheongdam → Seongsu-dong → Nonhyeon-dong → back to Jongno-gu for the evening lights) — with Colorize at 11am, AP at 2pm, and now Vacheron at ~1:30pm as the fixed/near-fixed points, everything else (palace, Ikseondong, Seongsu pace, evening lights) is flexible/skippable if the day runs long.",
+ "Luggage logistics have changed: the original plan had the Fairmont hold your main luggage during the Taipei leg, assuming a return there Dec 30. Since you now go straight from Taipei to Paradise City, bring everything to Taipei instead (simplest fix) or arrange forwarding with the Fairmont.",
+ "Confirm how the Dec 22 Gwangjang Market food tour handles alcohol/drinking games with a 14- and 16-year-old in the group.",
+ "Decide whether Day 7's Gwangjang Market morning stop stays as a repeat visit or gets swapped out.",
+ "Book Mogseogjeong (Day 2 lunch) via Catchtable ahead of time — reservation-only, reportedly closed Mon–Tue.",
+ "Day 6 dinner sequencing: eat at Mokmyeoksanbang before going up the tower, not after — it closes at 7:30pm.",
+ "Request appointments at Vacheron Constantin and Audemars Piguet on Cheongdam Fashion Street ahead of the Dec 24 visit.",
+ "Gebangsikdang Nonhyeon is booked for Dec 24, 6:30pm — worth confirming it's still a current Michelin Bib Gourmand pick.",
+ "Laneige's two 4:30pm appointments (Gurpreet &amp; Neeka) leave no slack if either runs long — confirm session length with the store.",
+ "Juno Hair Myeongdong head spa is booked for Dec 26, 10am — confirm it's the Art Theater branch.",
+ "Changdeokgung Secret Garden guided tour skipped on purpose (guide-led, ~70–90 min, bare trees in December) — easy to add back if you change your mind.",
+ "Check whether Garosu-gil's ginkgo-tree winter lighting is running this year (Day 4 afternoon).",
+ "Check closer to the date which pop-up stores/brand activations are running in Seongsu-dong (now Day 4, late afternoon) — the scene rotates weekly.",
+ "Double-check which Insadong shops/tea houses you want to visit are open on Christmas Day.",
+ "Confirm the DMZ tour's Yeouido hotel pickup (not a Myeongdong pickup point).",
+ "Book ICN↔TPE flights once dates are firm; check Korean Air first for Delta/SkyTeam mile credit.",
+ "Paradise City (Dec 30–31) is new — confirm the room booking and how many rooms you need.",
+ "Book CIMER Aqua Spa + Jjimjil Spa tickets online ahead of Dec 31 morning; decide if The Spa at Paradise massage is worth booking (call +82-32-729-2440, phone only).",
+ "If HYBE Insight, SMTOWN, or a specific K-pop stop matters to the kids, check current hours/tickets nearer the date.",
+ "All restaurant names came from online write-ups, not firsthand verification — worth a quick spot-check closer to the date."
+];
+
+function renderNotes(){
+  return `<div class="section"><h2>Notes &amp; Open Items</h2><ul class="plain">${NOTES.map(n=>`<li>${n}</li>`).join("")}</ul></div>
+  <div class="daynav"><button data-go="day11">← Day 11</button><button data-go="overview">Overview →</button></div>`;
+}
+
+/* ---------- app shell ---------- */
+const tabsEl = document.getElementById("tabs");
+const viewsEl = document.getElementById("views");
+const tabs = [{id:"overview",label:"Overview"}].concat(DAYS.map(d=>({id:"day"+d.n,label:"Day "+d.n}))).concat([{id:"notes",label:"Notes"}]);
+
+tabs.forEach(t=>{
+  const b = document.createElement("button");
+  b.textContent = t.label; b.dataset.tab = t.id;
+  b.addEventListener("click", ()=>showView(t.id));
+  tabsEl.appendChild(b);
+});
+
+function buildViews(){
+  let html = `<div class="view" id="view-overview">${renderOverview()}</div>`;
+  DAYS.forEach(d=>{ html += `<div class="view" id="view-day${d.n}">${renderDayView(d)}</div>`; });
+  html += `<div class="view" id="view-notes">${renderNotes()}</div>`;
+  viewsEl.innerHTML = html;
+}
+buildViews();
+
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab===id));
+  const el = document.getElementById("view-"+id);
+  if(el) el.classList.add("active");
+  window.scrollTo({top:0, behavior:"instant"});
+  try{ localStorage.setItem("kt-view", id); }catch(e){}
+}
+
+document.addEventListener("click", (e)=>{
+  const go = e.target.closest("[data-go]");
+  if(go){ e.preventDefault(); showView(go.dataset.go); }
+  const chip = e.target.closest(".filterbar .chip");
+  if(chip){
+    const bar = chip.closest(".filterbar");
+    const day = bar.dataset.day;
+    if(chip.dataset.filter==="All"){
+      bar.querySelectorAll(".chip").forEach(c=>c.classList.add("on"));
+    } else {
+      chip.classList.toggle("on");
+      bar.querySelector('[data-filter="All"]').classList.remove("on");
+    }
+    const active = [...bar.querySelectorAll(".chip.on")].map(c=>c.dataset.filter);
+    const showAll = active.includes("All") || active.length===0;
+    document.querySelectorAll(`#view-day${day} .card`).forEach(card=>{
+      card.style.display = (showAll || active.includes(card.dataset.cat)) ? "" : "none";
+    });
+  }
+});
+
+let start = "overview";
+try{ const saved = localStorage.getItem("kt-view"); if(saved && document.getElementById("view-"+saved)) start = saved; }catch(e){}
+showView(start);
+
+/* ---------- offline indicator ---------- */
+function updateOnlineBar(){
+  const bar = document.getElementById("offlinebar");
+  if(bar) bar.classList.toggle("show", !navigator.onLine);
+}
+window.addEventListener("online", updateOnlineBar);
+window.addEventListener("offline", updateOnlineBar);
+updateOnlineBar();
+
+/* ---------- PWA service worker registration ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
