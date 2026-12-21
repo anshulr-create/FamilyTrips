@@ -549,6 +549,9 @@ function showView(id){
   if(el) el.classList.add("active");
   window.scrollTo({top:0, behavior:"instant"});
   try{ localStorage.setItem("kt-view", id); }catch(e){}
+  if(location.hash.slice(1) !== id){
+    try{ history.replaceState(null, "", "#"+id); }catch(e){}
+  }
   const m = /^day(\d+)$/.exec(id);
   if(m){
     const day = DAYS.find(d=>d.n===parseInt(m[1],10));
@@ -578,8 +581,18 @@ document.addEventListener("click", (e)=>{
 });
 
 let start = "overview";
-try{ const saved = localStorage.getItem("kt-view"); if(saved && document.getElementById("view-"+saved)) start = saved; }catch(e){}
+const hashId = location.hash.slice(1);
+if(hashId && document.getElementById("view-"+hashId)){
+  start = hashId;
+} else {
+  try{ const saved = localStorage.getItem("kt-view"); if(saved && document.getElementById("view-"+saved)) start = saved; }catch(e){}
+}
 showView(start);
+
+window.addEventListener("hashchange", ()=>{
+  const id = location.hash.slice(1);
+  if(id && document.getElementById("view-"+id)) showView(id);
+});
 
 /* ---------- offline indicator ---------- */
 function updateOnlineBar(){
